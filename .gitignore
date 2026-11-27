@@ -1,0 +1,24 @@
+# Secrets et variables locales
+.env
+*.env
+scripts/.env
+
+# Fichiers générés localement contenant des tokens / adresses / données brutes
+scripts/publipostage*.csv
+scripts/preview_import_2026.json
+scripts/rapport_anomalies_2026.md
+
+# Données sensibles locales (ne jamais pousser sur un repo GitHub public)
+Subventions 2026/
+Modèles/
+scripts/
+docs/03-PLAN-REALISATION.md
+*.xlsx
+*.pdf
+
+# Python / OS / Temporaires
+__pycache__/
+*.py[cod]
+*.tmp
+.DS_Store
+Thumbs.db
