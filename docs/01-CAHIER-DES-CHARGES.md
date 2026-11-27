@@ -20,7 +20,7 @@ L'interface reproduit exactement la grammaire visuelle du classeur Excel 2026, e
 | Élément visuel | Code couleur | Usage exact dans l'application |
 |---|---|---|
 | **En-tête institutionnel** | Blanc + `#3D3566` (Violet/Bleu CCMVR), `#A9B617`, `#DF8207`, `#D61F47` | Bannière sobre intégrant `logo.png` en haut à gauche + rappel du dossier actif (`Nom asso • SIREN • Statut`). |
-| **Cellules saisissables** | **Vert pâle** `#E2EFDA` (bordure `#A9D08E`, en-tête `#C6E0B4`) | Toutes les cases que l'association doit renseigner pour `BP 2027`, `CR 2026`, `Bilan 2026`, `Détails`, `Déclaration`. |
+| **Cellules saisissables (vide → rempli)** | **Orange clair** `#FCE4D6` → **Vert clair** `#E2EFDA` (bordure `#A9D08E`, en-tête `#C6E0B4`) | Toute case à remplir apparaît en **orange clair** tant qu'elle est vide, puis bascule automatiquement en **vert clair** dès qu'elle est complétée (y compris avec la valeur `0`). |
 | **Lignes Global Association** | **Bleu foncé / moyen** `#8EA9DB` / `#4472C4` (texte foncé ou blanc selon contraste) | Postes `Tous services` (périmètre global de toute la structure associative) dans `Charges` et `Recettes`, et sous-totaux globaux. |
 | **Lignes & sous-onglets Service** | **Bleu clair** `#D9E1F2` (bordure `#8EA9DB`) | Sous-onglets dédiés à chaque service coché + colonnes d'en-tête et lignes analytiques par service. |
 | **Historique pré-rempli & Calculs** | **Gris** `#EDEDED` / `#D9D9D9` | Colonnes historiques `2025` et `2024` (pré-remplies, modifiables uniquement via action explicite tracée), colonnes `Évolution %` et totaux calculés automatiquement (`Autres`, `Sous-total`, `Résultat`). |
@@ -61,7 +61,7 @@ La sauvegarde en brouillon s'effectue automatiquement (debounce ~1,5 s + bouton 
 
 ### Onglet 1 — `Notice`
 - Reproduction fidèle des étapes numérotées (`1 à 7`), incluant l'explication visuelle du code couleur :
-  - **Vert pâle** = cases à remplir pour la campagne 2027 (`BP 2027` et `CR 2026` / `Bilan 2026`).
+  - **Orange clair → Vert clair** = cases à remplir pour la campagne 2027 (`BP 2027` et `CR 2026` / `Bilan 2026`) : orange tant que la case est vide, vert dès qu'une valeur (même `0`) est saisie.
   - **Gris** = historique `2025` et `2024` déjà pré-rempli (modifiable uniquement via le bouton *"Signaler / corriger une erreur 2024-2025"* avec motif tracé).
   - **Bleu foncé** = total global de toute l'association.
   - **Bleu clair** = détail propre à chaque service subventionné.
@@ -74,7 +74,8 @@ La sauvegarde en brouillon s'effectue automatiquement (debounce ~1,5 s + bouton 
   - `Nom de l'association` *(pré-rempli)*.
   - `SIREN (9 chiffres)` *(verrouillé après création)* et `SIRET du siège (14 chiffres)` *(pré-rempli)*.
   - `Commune` *(pré-remplie)*.
-  - `Mail de contact` *(pré-rempli, validation format email)*.
+  - `Mail et Téléphone de contact de l'association` *(mail pré-rempli, validation format email)*.
+  - `Mail et Téléphone de contact de la présidence` *(enregistrés dans `declaration.contacts`)*.
   - `Nombre de membres minimum dans le Conseil d'Administration d'après les statuts`.
   - `Nombre total d'adhérents de l'association`.
   - `Nom et Prénom du déclarant`.
@@ -126,7 +127,8 @@ Structuré en **1 bloc global Association** suivi d'**1 carte/bloc dédié pour 
 
 **Champs spécifiques selon le type de service :**
 - **Crèche / Micro-crèche** :
-  - `Capacité agréée / Jauge (nombre de places / berceaux)`
+  - `Nombre de places en crèche` (pour Crèche) / `Nombre maximum d'enfants accueillis en même temps` (pour les autres structures)
+  - `Jours de navettes avec chauffeur obligatoires école-structure dans l'année` *(si applicable)*
   - `Nombre d'enfants différents accueillis`
   - `Nombre d'heures de présence enfant facturées`
   - `Taux d'occupation (%)`

@@ -78,11 +78,15 @@ export async function exportAssociationExcel(bundle, territorialHandicap) {
   // 1. Fiche identité
   const wsId = wb.addWorksheet('Fiche identité');
   wsId.columns = [{ width: 42 }, { width: 32 }, { width: 16 }, { width: 16 }, { width: 16 }, { width: 4 }, { width: 28 }, { width: 28 }, { width: 22 }];
+  const contacts = d.declaration?.contacts || {};
   const idRows = [
     ['Année de la demande de subvention', 2027],
     ['Nom de l’association', a.nom || ''],
     ['Commune', a.commune || ''],
-    ['Mail de contact', a.email_contact || ''],
+    ['Mail de contact de l’association', a.email_contact || ''],
+    ['Téléphone de contact de l’association', contacts.asso_tel || ''],
+    ['Mail de contact de la présidence', contacts.president_email || ''],
+    ['Téléphone de contact de la présidence', contacts.president_tel || ''],
     ['Nombre de membres min. CA (statuts)', d.nb_min_ca_statuts ?? ''],
     ['SIREN', a.siren || ''],
     ['SIRET siège', a.siret_siege || ''],
@@ -95,9 +99,9 @@ export async function exportAssociationExcel(bundle, territorialHandicap) {
     r.getCell(1).fill = FILLS.blueLight;
     r.getCell(1).border = THIN_BORDER;
     r.getCell(1).font = { bold: true };
-    r.getCell(2).fill = idx === 9 ? FILLS.gray : FILLS.green;
+    r.getCell(2).fill = idx === 12 ? FILLS.gray : FILLS.green;
     r.getCell(2).border = THIN_BORDER;
-    if (idx === 9) r.getCell(2).numFmt = '#,##0.00 €';
+    if (idx === 12) r.getCell(2).numFmt = '#,##0.00 €';
   });
   wsId.addRow([]);
   const hHead = wsId.addRow(['Historique CCMVR', 'BP 2027', '2026', '2025', '2024']);
@@ -167,7 +171,7 @@ export async function exportAssociationExcel(bundle, territorialHandicap) {
     const d26 = s.details_2026 || {};
     const pairs = [
       ['Subvention demandée 2027', Number(s.subvention_demandee) || 0, '—'],
-      ['Capacité agréée / jauge (places)', d27.jauge_places ?? '', d26.jauge_places ?? ''],
+      [s.type_service === 'creche' ? 'Nombre de places en crèche' : "Nombre maximum d'enfants accueillis en même temps", d27.jauge_places ?? '', d26.jauge_places ?? ''],
       ['Enfants / usagers accueillis', d27.enfants_accueillis ?? '', d26.enfants_accueillis ?? ''],
       ['ETP total', d27.etp_total ?? '', d26.etp_total ?? ''],
       ['ETP présence enfants', d27.etp_presence ?? '', d26.etp_presence ?? ''],
@@ -180,7 +184,7 @@ export async function exportAssociationExcel(bundle, territorialHandicap) {
       ['Bonus CTG CAF (€)', d27.ctg_caf ?? '', d26.ctg_caf ?? ''],
       ['Handicap diag avéré (h)', d27.handicap_diag_heures ?? '', d26.handicap_diag_heures ?? ''],
       ['Handicap en cours (h)', d27.handicap_encours_heures ?? '', d26.handicap_encours_heures ?? ''],
-      ['Jours navette', d27.navette_jours ?? '', d26.navette_jours ?? ''],
+      ["Jours de navettes avec chauffeur obligatoires école-structure dans l'année", d27.navette_jours ?? '', d26.navette_jours ?? ''],
       ['Type de local', d27.type_local || 'public', d26.type_local || 'public'],
     ];
     pairs.forEach((p) => styleRow(wsDet.addRow(p), FILLS.green, false));

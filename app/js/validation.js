@@ -68,7 +68,10 @@ export function validateDossier(stateOrData) {
     const d27 = s.details_2027 || {};
     if (['creche', 'periscolaire_mms', 'periscolaire_mercredi', 'extrascolaire', 'ados'].includes(s.type_service)) {
       if (parseNum(d27.jauge_places) === null && parseNum(d26.jauge_places) === null) {
-        blocking.push({ tab: 'details', message: `Service « ${s.libelle} » : la capacité agréée / jauge (places) est requise.` });
+        const capLabel = s.type_service === 'creche'
+          ? 'le nombre de places en crèche'
+          : "le nombre maximum d'enfants accueillis en même temps";
+        blocking.push({ tab: 'details', message: `Service « ${s.libelle} » : ${capLabel} est requis.` });
       }
       if (s.type_service === 'creche') {
         if (parseNum(d27.heures_facturees) === null && parseNum(d26.heures_facturees) === null) {

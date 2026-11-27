@@ -10,6 +10,7 @@ export function renderIdentiteTab(container) {
   const dis = ro ? 'disabled' : '';
 
   const histo = dos.subv_ccmvr_histo || {};
+  const contacts = dos.declaration?.contacts || {};
   const caList = Array.isArray(dos.membres_ca) ? dos.membres_ca : [];
   const burList = Array.isArray(dos.membres_bureau) ? dos.membres_bureau : [];
 
@@ -32,8 +33,20 @@ export function renderIdentiteTab(container) {
                 <td class="cell-green"><input type="text" class="xl-input" id="id-commune" value="${esc(asso.commune || '')}" ${dis}></td>
               </tr>
               <tr>
-                <td class="lbl-blue-light">Mail de contact *</td>
+                <td class="lbl-blue-light">Mail de contact de l'association *</td>
                 <td class="cell-green"><input type="email" class="xl-input" id="id-email" value="${esc(asso.email_contact || '')}" ${dis}></td>
+              </tr>
+              <tr>
+                <td class="lbl-blue-light">Téléphone de contact de l'association</td>
+                <td class="cell-green"><input type="tel" class="xl-input" id="id-asso-tel" value="${esc(contacts.asso_tel || '')}" placeholder="Ex : 04 71 ..." ${dis}></td>
+              </tr>
+              <tr>
+                <td class="lbl-blue-light">Mail de contact de la présidence</td>
+                <td class="cell-green"><input type="email" class="xl-input" id="id-pres-email" value="${esc(contacts.president_email || '')}" placeholder="president@..." ${dis}></td>
+              </tr>
+              <tr>
+                <td class="lbl-blue-light">Téléphone de contact de la présidence</td>
+                <td class="cell-green"><input type="tel" class="xl-input" id="id-pres-tel" value="${esc(contacts.president_tel || '')}" placeholder="Ex : 06 ..." ${dis}></td>
               </tr>
               <tr>
                 <td class="lbl-blue-light">Nombre de membres minimum dans le CA d'après les statuts</td>
@@ -151,6 +164,14 @@ export function renderIdentiteTab(container) {
     bindVal('id-nom', (v) => { asso.nom = v; });
     bindVal('id-commune', (v) => { asso.commune = v; });
     bindVal('id-email', (v) => { asso.email_contact = v.trim(); });
+    const ensureContacts = () => {
+      dos.declaration = dos.declaration || {};
+      dos.declaration.contacts = dos.declaration.contacts || {};
+      return dos.declaration.contacts;
+    };
+    bindVal('id-asso-tel', (v) => { ensureContacts().asso_tel = v.trim(); });
+    bindVal('id-pres-email', (v) => { ensureContacts().president_email = v.trim(); });
+    bindVal('id-pres-tel', (v) => { ensureContacts().president_tel = v.trim(); });
     bindVal('id-siret', (v) => { asso.siret_siege = v.replace(/\D/g, ''); });
     bindVal('id-min-ca', (v) => { dos.nb_min_ca_statuts = v === '' ? null : parseInt(v, 10); });
     bindVal('id-adh', (v) => { dos.nb_adherents = v === '' ? null : parseInt(v, 10); });

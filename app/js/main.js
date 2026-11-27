@@ -18,7 +18,7 @@ import { renderIdentiteTab } from './tabs/identite.js';
 import { renderNoticeTab } from './tabs/notice.js';
 import { renderRecettesTab } from './tabs/recettes.js';
 import { renderServicesTab } from './tabs/services.js';
-import { closeModal, esc, openModal, showToast } from './ui-helpers.js';
+import { applyCompletionStyling, closeModal, esc, openModal, showToast, updateFieldCompletionStyle } from './ui-helpers.js';
 import { validateDossier } from './validation.js';
 
 const TABS = [
@@ -76,6 +76,7 @@ function renderAssociationWorkspace() {
     onlineWrap.classList.add('hidden');
     cerfaWrap.classList.remove('hidden');
     renderCerfaFlow(cerfaWrap);
+    applyCompletionStyling(viewAsso);
     return;
   }
 
@@ -108,6 +109,7 @@ function renderAssociationWorkspace() {
   const panel = document.getElementById('excel-sheet-panel');
   const active = TABS.find((t) => t.id === state.activeTab) || TABS[0];
   active.render(panel);
+  applyCompletionStyling(viewAsso);
 }
 
 subscribe((_st, reason) => {
@@ -161,6 +163,12 @@ document.getElementById('modal-backdrop').addEventListener('click', (e) => {
 
 document.getElementById('btn-open-admin').onclick = openAdminView;
 document.getElementById('btn-exit-dossier').onclick = goHome;
+
+// Suivi en direct orange clair (vide) -> vert clair (rempli, y compris 0)
+viewAsso.addEventListener('input', (e) => updateFieldCompletionStyle(e.target, viewAsso));
+viewAsso.addEventListener('change', (e) => updateFieldCompletionStyle(e.target, viewAsso));
+const completionObserver = new MutationObserver(() => applyCompletionStyling(viewAsso));
+completionObserver.observe(viewAsso, { childList: true, subtree: true });
 document.getElementById('btn-manual-save').onclick = async () => {
   try {
     await flushSave();

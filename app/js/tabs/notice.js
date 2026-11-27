@@ -34,10 +34,13 @@ export function renderNoticeTab(container) {
           <tr>
             <td class="text-center"><strong>4</strong></td>
             <td>
-              <strong>Code couleur conservé à l'identique du fichier Excel :</strong>
+              <strong>Code couleur dynamique pour faciliter votre suivi :</strong>
               <div class="grid-2 mt-1">
+                <div style="background:var(--xl-todo-bg);border:1px solid var(--xl-todo-border);padding:8px 10px;border-radius:4px;">
+                  <strong>Cases orange clair :</strong> Cases à remplir (encore vides).
+                </div>
                 <div style="background:var(--xl-green-bg);border:1px solid var(--xl-green-border);padding:8px 10px;border-radius:4px;">
-                  <strong>Cases vertes :</strong> À remplir par vos soins (Prévisionnel 2027 et Réalisé 2026).
+                  <strong>Cases vert clair :</strong> Cases complétées (y compris avec la valeur <code>0</code>).
                 </div>
                 <div style="background:var(--xl-gray-bg);border:1px solid var(--xl-gray-border);padding:8px 10px;border-radius:4px;">
                   <strong>Cases grises :</strong> Données historiques 2025 / 2024 déjà pré-remplies et totaux automatiques (modifiables avec motif si erreur constatée).

@@ -363,13 +363,14 @@ function renderAdminDetailView(container, bundle, onBackHome) {
   const rats = [2027, 2026, 2025, 2024].map((y) => computeRatiosForYear(y, bundle));
   const risk = computeRiskScore(rats[1]);
 
+  const contacts = d.declaration?.contacts || {};
   container.innerHTML = `
     <div class="flex-between mb-2">
       <div>
         <button type="button" class="btn btn-outline btn-sm" id="btn-adm-back-list">← Retour à la liste</button>
         <h2 style="margin:8px 0 2px;color:var(--ccmvr-violet);">${esc(a.nom)} (SIREN ${esc(a.siren)})</h2>
         <span class="badge badge-${d.statut}">${esc(STATUT_LABELS[d.statut] || d.statut)}</span>
-        <span class="muted" style="margin-left:8px;">Code : <code>${esc(a.code_acces)}</code> • Email : ${esc(a.email_contact || '—')}</span>
+        <span class="muted" style="margin-left:8px;">Code : <code>${esc(a.code_acces)}</code> • Asso : ${esc(a.email_contact || '—')}${contacts.asso_tel ? ` (${esc(contacts.asso_tel)})` : ''} • Présidence : ${esc(contacts.president_email || '—')}${contacts.president_tel ? ` (${esc(contacts.president_tel)})` : ''}</span>
       </div>
       <div class="flex-gap">
         ${a.created_by_self && !a.is_verified ? `<button type="button" class="btn btn-primary btn-sm" id="btn-adm-verify">Marquer comme vérifiée</button>` : ''}

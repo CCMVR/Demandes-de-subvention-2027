@@ -10,7 +10,11 @@
   --ccmvr-orange: #DF8207;
   --ccmvr-magenta: #D61F47;
 
-  /* Code couleur exact Excel 2026 */
+  /* Code couleur dynamique saisie : Orange clair (à remplir) -> Vert clair (rempli) */
+  --xl-todo-bg: #FCE4D6;
+  --xl-todo-border: #F4B084;
+  --xl-todo-focus: #DF8207;
+
   --xl-green-bg: #E2EFDA;
   --xl-green-head: #C6E0B4;
   --xl-green-border: #A9D08E;
@@ -532,6 +536,34 @@ body {
 .xl-table td.cell-green {
   background: var(--xl-green-bg);
   padding: 2px 3px;
+  transition: background-color 0.15s ease;
+}
+
+.xl-table td.cell-green.cell-todo {
+  background: var(--xl-todo-bg);
+}
+
+.xl-table td.cell-green.cell-filled {
+  background: var(--xl-green-bg);
+}
+
+.form-control.field-todo,
+.xl-textarea.field-todo {
+  background: var(--xl-todo-bg);
+  border-color: var(--xl-todo-border);
+}
+
+.form-control.field-todo:focus,
+.xl-textarea.field-todo:focus {
+  outline-color: var(--xl-todo-focus);
+  border-color: var(--xl-todo-focus);
+  background: #FFF3EB;
+}
+
+.form-control.field-filled,
+.xl-textarea.field-filled {
+  background: var(--xl-green-bg);
+  border-color: var(--xl-green-border);
 }
 
 .xl-table td.cell-gray {

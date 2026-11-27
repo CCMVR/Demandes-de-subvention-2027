@@ -68,6 +68,45 @@ export function promptHistoCorrectionModal(onConfirm) {
   };
 }
 
+export function updateFieldCompletionStyle(el, root = document) {
+  if (!el || el.disabled || el.readOnly) return;
+  if (el.classList.contains('form-control-neutral')) return;
+
+  if (el.type === 'radio' && el.name) {
+    const group = Array.from(root.querySelectorAll(`input[type="radio"][name="${CSS.escape(el.name)}"]`));
+    const hasChecked = group.some((r) => r.checked);
+    group.forEach((r) => {
+      const td = r.closest('td.cell-green');
+      if (td) {
+        td.classList.toggle('cell-filled', hasChecked);
+        td.classList.toggle('cell-todo', !hasChecked);
+      }
+    });
+    return;
+  }
+
+  if (el.type === 'checkbox' || el.type === 'file') return;
+
+  const isFilled = String(el.value ?? '').trim() !== '';
+  const td = el.closest('td');
+  if (td && td.classList.contains('cell-green') && !td.classList.contains('cell-gray') && !td.classList.contains('is-editable-histo')) {
+    td.classList.toggle('cell-filled', isFilled);
+    td.classList.toggle('cell-todo', !isFilled);
+    return;
+  }
+
+  if (el.classList.contains('form-control') || el.classList.contains('xl-textarea')) {
+    el.classList.toggle('field-filled', isFilled);
+    el.classList.toggle('field-todo', !isFilled);
+  }
+}
+
+export function applyCompletionStyling(root) {
+  if (!root) return;
+  const fields = root.querySelectorAll('input, textarea, select');
+  fields.forEach((el) => updateFieldCompletionStyle(el, root));
+}
+
 export function renderPrintReceipt(data) {
   const container = document.getElementById('print-receipt-area');
   if (!container || !data) return;
@@ -110,8 +149,9 @@ export function renderPrintReceipt(data) {
       <table class="receipt-table">
         <tr><th>Nom de l'association</th><td>${esc(a.nom)}</td><th>SIREN</th><td>${esc(a.siren)}</td></tr>
         <tr><th>SIRET siège</th><td>${esc(a.siret_siege || '—')}</td><th>Commune</th><td>${esc(a.commune || '—')}</td></tr>
-        <tr><th>Email de contact</th><td>${esc(a.email_contact)}</td><th>Déclarant</th><td>${esc(d.declarant_nom)}</td></tr>
-        <tr><th>Parcours</th><td>${d.parcours === 'cerfa' ? 'Dépôt CERFA' : 'Formulaire complet en ligne'}</td><th>Total demandé 2027</th><td><strong>${fmtEuro(Number(d.subvention_demandee_total) || 0)}</strong></td></tr>
+        <tr><th>Contact association</th><td>${esc(a.email_contact || '—')}${d.declaration?.contacts?.asso_tel ? ` / ${esc(d.declaration.contacts.asso_tel)}` : ''}</td><th>Contact présidence</th><td>${esc(d.declaration?.contacts?.president_email || '—')}${d.declaration?.contacts?.president_tel ? ` / ${esc(d.declaration.contacts.president_tel)}` : ''}</td></tr>
+        <tr><th>Déclarant</th><td>${esc(d.declarant_nom)}</td><th>Parcours</th><td>${d.parcours === 'cerfa' ? 'Dépôt CERFA' : 'Formulaire complet en ligne'}</td></tr>
+        <tr><th>Total demandé 2027</th><td colspan="3"><strong>${fmtEuro(Number(d.subvention_demandee_total) || 0)}</strong></td></tr>
       </table>
     </div>
 

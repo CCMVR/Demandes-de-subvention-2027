@@ -183,7 +183,7 @@ function renderServiceCard(srv, ro) {
               </tr>
             </thead>
             <tbody>
-              ${isEnfanceAlsh || srv.type_service === 'autre_caf' ? row2Cols('Capacité agréée / Jauge (nombre de places) *', 'jauge_places', 'number', '1') : ''}
+              ${isEnfanceAlsh || srv.type_service === 'autre_caf' ? row2Cols(srv.type_service === 'creche' ? 'Nombre de places en crèche *' : "Nombre maximum d'enfants accueillis en même temps *", 'jauge_places', 'number', '1') : ''}
               ${row2Cols(srv.type_service === 'classique' ? "Nombre d'adhérents ou usagers concernés" : "Nombre d'enfants / usagers différents accueillis", 'enfants_accueillis', 'number', '1')}
               ${row2Cols('ETP total du service', 'etp_total')}
               ${row2Cols("ETP en présence d'enfants / public", 'etp_presence')}
@@ -219,7 +219,7 @@ function renderServiceCard(srv, ro) {
               ${isEnfanceAlsh ? `
                 ${row2Cols('Heures inclusion handicap — Diagnostic avéré (h)', 'handicap_diag_heures')}
                 ${row2Cols('Heures inclusion handicap — En cours de diagnostic (h)', 'handicap_encours_heures')}
-                ${row2Cols('Jours réels de navette école-centre dans l’année', 'navette_jours', 'number', '1')}
+                ${row2Cols("Jours de navettes avec chauffeur obligatoires école-structure dans l'année", 'navette_jours', 'number', '1')}
               ` : ''}
 
               <tr>
