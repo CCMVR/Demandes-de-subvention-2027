@@ -99,7 +99,7 @@ function sanitizeFileName(name) {
     .slice(0, 80);
 }
 
-export async function uploadDocument(token, dossierId, docType, file) {
+export async function uploadDocument(token, dossierId, docType, file, options = {}) {
   if (!file) throw new Error('Aucun fichier sélectionné.');
   if (!ALLOWED_MIME_TYPES.includes(file.type)) {
     throw new Error('Format non accepté. Utilisez uniquement un fichier PDF, JPG ou PNG.');
@@ -108,8 +108,13 @@ export async function uploadDocument(token, dossierId, docType, file) {
     throw new Error('La taille du fichier dépasse la limite autorisée (3 Mo maximum).');
   }
 
+  const prefix = options.fileNamePrefix || '';
+  const displayFileName = prefix && !file.name.toUpperCase().startsWith(prefix.toUpperCase())
+    ? `${prefix}${file.name}`
+    : file.name;
+  const storagePrefix = options.storagePrefix || docType;
   const safeName = sanitizeFileName(file.name);
-  const storagePath = `${token}/${dossierId}/${docType}_${Date.now()}_${safeName}`;
+  const storagePath = `${token}/${dossierId}/${storagePrefix}_${Date.now()}_${safeName}`;
 
   const { error: upErr } = await supabase.storage
     .from(STORAGE_BUCKET)
@@ -123,7 +128,7 @@ export async function uploadDocument(token, dossierId, docType, file) {
     p_token: token,
     p_doc_type: docType,
     p_storage_path: storagePath,
-    p_file_name: file.name,
+    p_file_name: displayFileName,
     p_mime_type: file.type,
     p_size_bytes: file.size,
   });

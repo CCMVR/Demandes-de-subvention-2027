@@ -2,7 +2,7 @@ import { fmtEuro, parseNum } from '../calcul-compta.js';
 import { SUPPORT_EMAIL } from '../config.js';
 import { flushSave, isReadOnly, notify, scheduleAutoSave, state, submitFinalDossier } from '../state.js';
 import { uploadDocument } from '../supabase-client.js';
-import { esc, renderPrintReceipt, showToast } from '../ui-helpers.js';
+import { esc, formatDocTypeLabel, renderPrintReceipt, showToast } from '../ui-helpers.js';
 import { validateDossier } from '../validation.js';
 
 export function renderCerfaFlow(container) {
@@ -69,11 +69,11 @@ export function renderCerfaFlow(container) {
       <div class="card mt-2" style="background:#FAFBFD;">
         <h3>Dépôt des pièces (max 3 Mo/fichier — PDF / JPG / PNG)</h3>
         ${docs.length > 0 ? `
-          <ul>${docs.map((d) => `<li><strong>${esc(d.doc_type.toUpperCase())}</strong> : ${esc(d.file_name)}</li>`).join('')}</ul>
+          <ul>${docs.map((d) => `<li><strong>${esc(formatDocTypeLabel(d))}</strong> : ${esc(d.file_name)}</li>`).join('')}</ul>
         ` : `<p class="muted">Aucun document déposé pour l'instant.</p>`}
 
         ${!ro ? `
-          <div class="grid-2 mt-1">
+          <div class="grid-3 mt-1">
             <div class="form-group">
               <label>Formulaire CERFA 12156*06 (PDF) *</label>
               <div class="flex-gap">
@@ -86,6 +86,13 @@ export function renderCerfaFlow(container) {
               <div class="flex-gap">
                 <input type="file" id="c-file-rib" accept=".pdf,.jpg,.jpeg,.png" class="form-control form-control-neutral">
                 <button type="button" class="btn btn-primary btn-sm" id="c-btn-up-rib">Envoyer RIB</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Plaquette comptable (Bilan &amp; CR, si disponible — optionnel)</label>
+              <div class="flex-gap">
+                <input type="file" id="c-file-plaquette" accept=".pdf,.jpg,.jpeg,.png" class="form-control form-control-neutral">
+                <button type="button" class="btn btn-outline btn-sm" id="c-btn-up-plaquette">Envoyer Plaquette</button>
               </div>
             </div>
           </div>
@@ -152,12 +159,12 @@ export function renderCerfaFlow(container) {
       renderCerfaFlow(container);
     });
 
-    const uploadFn = async (inpId, dtype) => {
+    const uploadFn = async (inpId, dtype, uploadOptions = {}) => {
       const file = document.getElementById(inpId)?.files?.[0];
       if (!file) return showToast('Sélectionnez un fichier.', 'err');
       try {
         showToast('Envoi en cours...');
-        const doc = await uploadDocument(state.token, dos.id, dtype, file);
+        const doc = await uploadDocument(state.token, dos.id, dtype, file, uploadOptions);
         state.data.documents = [doc, ...(state.data.documents || [])];
         showToast('Document enregistré.', 'ok');
         renderCerfaFlow(container);
@@ -167,6 +174,10 @@ export function renderCerfaFlow(container) {
     };
     document.getElementById('c-btn-up-cerfa').onclick = () => uploadFn('c-file-cerfa', 'cerfa');
     document.getElementById('c-btn-up-rib').onclick = () => uploadFn('c-file-rib', 'rib');
+    document.getElementById('c-btn-up-plaquette').onclick = () => uploadFn('c-file-plaquette', 'autre', {
+      fileNamePrefix: 'PLAQUETTE_',
+      storagePrefix: 'plaquette',
+    });
 
     document.getElementById('c-btn-submit').onclick = async () => {
       if (!window.confirm('Confirmer la transmission définitive de votre dossier CERFA ?')) return;

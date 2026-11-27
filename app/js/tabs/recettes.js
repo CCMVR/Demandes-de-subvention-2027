@@ -86,7 +86,23 @@ function refreshRecettesCalculatedCells(container, isService, serviceKey) {
     if (e25) e25.textContent = fmtPctEvolution(getVal(2025), getVal(2024));
   }
 
+  const dos = state.data.dossier || {};
   const services = state.data.services || [];
+  const updateSubtabStatus = (key, ok) => {
+    const pill = container.querySelector(`[data-subtab-status="${key}"]`);
+    if (!pill) return;
+    pill.textContent = ok ? '✓' : 'À compléter';
+    pill.className = `subtab-status ${ok ? 'subtab-status-ok' : 'subtab-status-todo'}`;
+  };
+  const glob27 = computeRecettesSummary(getOrCreateRow('recettes', 2027, null), null, false).sousTotal1;
+  const glob26 = computeRecettesSummary(getOrCreateRow('recettes', 2026, null), null, false).sousTotal1;
+  updateSubtabStatus('global', glob27 !== null && glob27 > 0 && (dos.no_cr_n1 || (glob26 !== null && glob26 > 0)));
+  for (const s of services) {
+    const s27 = computeRecettesSummary(getOrCreateRow('recettes', 2027, s.client_key), null, true).sousTotal1;
+    const s26 = computeRecettesSummary(getOrCreateRow('recettes', 2026, s.client_key), null, true).sousTotal1;
+    updateSubtabStatus(s.client_key, s27 !== null && s27 > 0 && (dos.no_cr_n1 || s26 !== null));
+  }
+
   for (const y of [2027, 2026]) {
     const gTot = computeRecettesSummary(getOrCreateRow('recettes', y, null), null, false).sousTotal1;
     const srvTot = services.reduce((acc, s) => {
@@ -147,11 +163,11 @@ export function renderRecettesTab(container) {
   container.innerHTML = `
     <div class="subtabs-bar">
       <button type="button" class="subtab-btn is-global ${!isService ? 'active' : ''}" data-subtab="global">
-        Global Association (Tous services)
+        Global Association (Tous services) <span class="subtab-status" data-subtab-status="global"></span>
       </button>
       ${services.map((s) => `
         <button type="button" class="subtab-btn ${state.activeRecettesSubtab === s.client_key ? 'active' : ''}" data-subtab="${esc(s.client_key)}">
-          ${esc(s.libelle)}
+          ${esc(s.libelle)} <span class="subtab-status" data-subtab-status="${esc(s.client_key)}"></span>
         </button>
       `).join('')}
     </div>
@@ -162,6 +178,11 @@ export function renderRecettesTab(container) {
         <div class="muted" style="margin-top:3px;">
           <span data-coherence-rec="2027"></span> &nbsp;|&nbsp; <span data-coherence-rec="2026"></span>
         </div>
+        ${services.length > 0 ? `
+          <div style="margin-top:4px;font-size:12.5px;color:#1F3A68;">
+            <strong>Ventilation analytique obligatoire :</strong> veuillez également compléter chaque sous-onglet service (BP 2027 et CR 2026) avant transmission.
+          </div>
+        ` : ''}
       </div>
       ${!ro ? `
         <button type="button" class="btn btn-outline btn-sm" id="btn-toggle-histo-rec">

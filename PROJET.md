@@ -44,8 +44,8 @@ Remplacer les classeurs Excel annuels (source d'incompatibilités de formules Ex
 - `logo.png` : logo officiel CCMVR à intégrer dans l'en-tête et les exports.
 
 ### Futurs répertoires (Étapes 3 à 6)
-- `scripts/` : script Python d'extraction/nettoyage de `Subventions 2026/` et d'import dans Supabase + `.env.example`.
-- `app/` (ou racine `docs/` / `index.html` selon configuration GitHub Pages) : application web statique (HTML/CSS/JS ES Modules) prête à publier.
+- `scripts/` *(ignoré par Git)* : scripts Python locaux d'import (`import_2026.py`), d'archive complète avec graphiques & pièces jointes (`export_campagne_2027.py`, `Lancer_Export_2027.bat`) et `.env.example`.
+- `app/` et racine `index.html` : application web statique (HTML/CSS/JS ES Modules) déployée sur GitHub Pages.
 
 ---
 
@@ -58,7 +58,7 @@ Remplacer les classeurs Excel annuels (source d'incompatibilités de formules Ex
 | **Étape 3** | Création et exécution du script Python d'import et de nettoyage des données 2026 vers Supabase | **Terminée** |
 | **Étape 4** | Développement du Portail Association (8 onglets fidèles à l'Excel, calculateurs, CERFA, RIB, PDF) | **Terminée** |
 | **Étape 5** | Développement de l'Espace Admin (`admin@ccmvr.fr`), Ratios officiels, Simulateur 2027 et Exports `.xlsx` | **Terminée** |
-| **Étape 6** | Tests bout en bout, publication sur GitHub Pages, génération du fichier de publipostage | **Prête pour déploiement** |
+| **Étape 6** | Tests bout en bout, publication sur GitHub Pages, génération du fichier de publipostage et outil d'archive locale | **Déployée** |
 
 ---
 

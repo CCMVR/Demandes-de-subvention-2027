@@ -272,16 +272,17 @@ Structuré en **1 bloc global Association** suivi d'**1 carte/bloc dédié pour 
 - **7 engagements réglementaires (`Oui` / `Non`)** identiques à l'Excel 2026 (obligations fiscales/sociales, Contrat d'Engagement Républicain loi 2000-321, sincérité des informations, Charte des engagements réciproques 2014, montant demandé, téléversement LeCompteAsso, versement sur compte bancaire avec RIB).
 - Champs `Fait le :` (date) et `À :` (commune).
 - **Dépôt des pièces jointes (Supabase Storage privé `demandesub2027_docs`, max 3 Mo par fichier, PDF/JPG/PNG)** :
-  - **RIB** *(avec case alternative : "Je transmets le RIB par mail à mjacquiot@marchesduvelayrochebaron.fr" pour ne jamais bloquer en cas de souci technique)*.
+  - **RIB** *(obligatoire ou case alternative : "Je transmets le RIB par mail à mjacquiot@marchesduvelayrochebaron.fr" pour ne jamais bloquer en cas de souci technique)*.
+  - **Plaquette comptable (Bilan & Compte de résultat)** *(optionnelle — si l'association dispose d'une plaquette ≤ 3 Mo ; au-delà, transmission par mail)*. Compatible sans surcoût avec le quota gratuit Supabase (1 Go de stockage).
   - **CERFA 12156\*06** *(obligatoire uniquement si Parcours 2 CERFA)*.
-  - **Pièces complémentaires optionnelles** (comptes annuels, justificatif handicap / navette, bail...).
+  - **Pièces complémentaires optionnelles** (justificatif handicap / navette, bail...).
 
 #### Règles de contrôle avant soumission finale
 - **Bloquants (empêchent la validation définitive)** :
   1. `Fiche identité` : Nom, SIREN valide (9 chiffres), Email valide, Nom/Prénom du déclarant, Subvention demandée > 0 € (sur au moins 1 service).
   2. `Services` : Au moins 1 service coché (ou Parcours CERFA actif).
   3. `Détails` : Motivation renseignée + indicateurs clés des services actifs saisis (jauge & heures pour Crèche/ALSH, PS & CTG pour CAF sans heure).
-  4. `Charges & Recettes` : Colonnes `BP 2027` et `CR 2026` globaux non vides *(sauf case cochée "Association créée en 2026/2027 — pas de CR N-1")*.
+  4. `Charges & Recettes` : Colonnes `BP 2027` et `CR 2026` globaux non vides *(sauf case cochée "Association créée en 2026/2027 — pas de CR N-1")* **ET ventilation analytique obligatoire de chaque service coché** (`BP 2027 > 0` et `CR 2026` saisi ou `0 €` si création en 2027 — en saisie directe ou via l'assistant `%`).
   5. `Bilan comptable 2026` : `Actif = Passif` à `± 10 €` *(sauf case cochée "Dispensée / pas de bilan N-1")*.
   6. `Déclaration` : Les 7 engagements cochés (`Oui` requis sur les engagements conformes), `Fait le`, `À`, et RIB déposé (ou case "envoi par mail" cochée).
 - **Non bloquants (alertes orange de relecture)** :
@@ -321,6 +322,7 @@ Accessible via un bouton discret `Espace Administration (CCMVR)` protégé par *
        - Saisie possible de paramètres d'arbitrage Admin par dossier (ex. nombre de jours de navette retenus, valeur territoriale `/h` handicap calculée sur la campagne, exclusion éventuelle d'un site périscolaire fermé).
      - **Note CAF sans fonctionnement à l'heure** : calcul automatique `55 % × PS CAF + 100 % × Bonus CTG CAF`.
    - Comparaison immédiate : `Demandé par l'association` vs `Calcul théorique 2027` vs `Subvention versée 2026`.
-5. **Exports Excel `.xlsx` automatiques** :
-   - **Export individuel par association** : génère un fichier `.xlsx` reprenant la structure à onglets du modèle *Ouvert* (`Fiche identité`, `Services`, `Détails`, `Charges` avec colonnes côte à côte `Global | Service 1 | Service 2...`, `Recettes` idem, `Bilan comptable`, `Déclaration`, `Ratios et contrôle`, et un onglet supplémentaire `Simulation 2027`).
-   - **Export consolidé global** : classeur multi-associations au format du fichier `récap subventions 2017-2026.xlsx` regroupé par type d'activité avec comparaison Demandé / Théorique 2027 / Historique.
+5. **Exports Excel `.xlsx` automatiques & Archivage local complet** :
+   - **Export individuel par association (navigateur Admin)** : génère un fichier `.xlsx` reprenant la structure à onglets du modèle *Ouvert* (`Fiche identité`, `Services`, `Détails`, `Charges` avec colonnes côte à côte `Global | Service 1 | Service 2...`, `Recettes` idem, `Bilan comptable`, `Déclaration`, `Ratios et contrôle`, et un onglet supplémentaire `Simulation 2027`).
+   - **Export consolidé global (navigateur Admin)** : classeur multi-associations regroupé par type d'activité avec comparaison Demandé / Théorique 2027 / Historique.
+   - **Script local d'archive et d'analyse complète (`scripts/export_campagne_2027.py`)** : génère dans `Export_Subventions_2027/` un dossier classé par association (`Demande_Subvention_2027_*.xlsx` avec graphiques Excel natifs + `Fiche_Analyse_*.html` avec diagnostic automatique, ratios et graphiques SVG + sous-dossier `Pieces_Jointes/` contenant RIB, plaquettes et CERFA téléchargés) ainsi qu'une synthèse consolidée (`00_RECAP_CONSOLIDE_2027.xlsx` et `00_SYNTHESE_ANALYSE_2027.html`).

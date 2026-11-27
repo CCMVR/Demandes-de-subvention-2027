@@ -110,6 +110,42 @@ export function validateDossier(stateOrData) {
     blocking.push({ tab: 'recettes', message: "Onglet Recettes : le Compte de Résultat 2026 global est requis (ou cochez « Pas de CR N-1 »)." });
   }
 
+  // Ventilation analytique obligatoire par service (Charges & Recettes)
+  const findSrvRow = (arr, sk, y) => arr.find((r) => r.service_client_key === sk && Number(r.annee) === y) || {};
+  for (const s of services) {
+    const chgSrv27Row = findSrvRow(charges, s.client_key, 2027);
+    const chgSrv26Row = findSrvRow(charges, s.client_key, 2026);
+    const sc27 = computeChargesSummary(chgSrv27Row, true);
+    const sc26 = computeChargesSummary(chgSrv26Row, true);
+    const sr27 = computeRecettesSummary(findSrvRow(recettes, s.client_key, 2027), chgSrv27Row.heures_benevolat, true);
+    const sr26 = computeRecettesSummary(findSrvRow(recettes, s.client_key, 2026), chgSrv26Row.heures_benevolat, true);
+
+    if (sc27.sousTotal1 === null || sc27.sousTotal1 <= 0) {
+      blocking.push({
+        tab: 'charges',
+        message: `Onglet Charges — Service « ${s.libelle} » : la ventilation analytique du Budget Prévisionnel 2027 est obligatoire (saisie directe ou via l'assistant %).`,
+      });
+    }
+    if (!dos.no_cr_n1 && sc26.sousTotal1 === null) {
+      blocking.push({
+        tab: 'charges',
+        message: `Onglet Charges — Service « ${s.libelle} » : la ventilation analytique du CR 2026 est obligatoire (saisissez 0 € si le service n'existait pas en 2026).`,
+      });
+    }
+    if (sr27.sousTotal1 === null || sr27.sousTotal1 <= 0) {
+      blocking.push({
+        tab: 'recettes',
+        message: `Onglet Recettes — Service « ${s.libelle} » : la ventilation analytique du Budget Prévisionnel 2027 est obligatoire.`,
+      });
+    }
+    if (!dos.no_cr_n1 && sr26.sousTotal1 === null) {
+      blocking.push({
+        tab: 'recettes',
+        message: `Onglet Recettes — Service « ${s.libelle} » : la ventilation analytique du CR 2026 est obligatoire (saisissez 0 € si le service n'existait pas en 2026).`,
+      });
+    }
+  }
+
   // Alertes cohérence multi-services & négatifs
   for (const y of [2027, 2026]) {
     const cg = computeChargesSummary(findGlob(charges, y), false);
@@ -131,6 +167,15 @@ export function validateDossier(stateOrData) {
       }, 0);
       if (sumSrvChg > cg.sousTotal1 + 10) {
         warnings.push({ tab: 'charges', message: `Charges ${y} : la somme des services (${sumSrvChg.toFixed(0)} €) dépasse le total global association (${cg.sousTotal1.toFixed(0)} €).` });
+      }
+    }
+    if (services.length > 0 && rg.sousTotal1) {
+      const sumSrvRec = services.reduce((acc, s) => {
+        const row = recettes.find((r) => r.service_client_key === s.client_key && Number(r.annee) === y) || {};
+        return acc + (computeRecettesSummary(row, null, true).sousTotal1 || 0);
+      }, 0);
+      if (sumSrvRec > rg.sousTotal1 + 10) {
+        warnings.push({ tab: 'recettes', message: `Recettes ${y} : la somme des services (${sumSrvRec.toFixed(0)} €) dépasse le total global association (${rg.sousTotal1.toFixed(0)} €).` });
       }
     }
   }

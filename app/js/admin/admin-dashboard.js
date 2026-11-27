@@ -11,7 +11,7 @@ import {
   signInAdmin,
   signOutAdmin,
 } from '../supabase-client.js';
-import { esc, openModal, closeModal, showToast } from '../ui-helpers.js';
+import { esc, formatDocTypeLabel, openModal, closeModal, showToast } from '../ui-helpers.js';
 import { exportAssociationExcel, exportConsolidatedExcel, exportPublipostageCsv } from './export-excel.js';
 import { computeRatiosForYear, computeRiskScore } from './ratios-officiels.js';
 import { computeTerritorialHandicapPool, simulateDossier2027 } from './simulateur-2027.js';
@@ -526,7 +526,7 @@ function renderAdminDetailView(container, bundle, onBackHome) {
             <tbody>
               ${bundle.documents.map((doc) => `
                 <tr>
-                  <td><span class="badge badge-info">${esc(doc.doc_type.toUpperCase())}</span></td>
+                  <td><span class="badge badge-info">${esc(formatDocTypeLabel(doc))}</span></td>
                   <td>${esc(doc.file_name)}</td>
                   <td class="text-right">${Math.round((doc.size_bytes || 0) / 1024)} Ko</td>
                   <td>${new Date(doc.uploaded_at).toLocaleString('fr-FR')}</td>

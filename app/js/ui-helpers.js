@@ -10,6 +10,13 @@ export function esc(val) {
     .replace(/'/g, '&#39;');
 }
 
+export function formatDocTypeLabel(doc) {
+  if (doc?.doc_type === 'autre' && /^PLAQUETTE_/i.test(doc?.file_name || '')) {
+    return 'PLAQUETTE';
+  }
+  return String(doc?.doc_type || 'autre').toUpperCase();
+}
+
 export function showToast(msg, type = 'info') {
   const cont = document.getElementById('toast-container');
   if (!cont) return;
@@ -168,7 +175,7 @@ export function renderPrintReceipt(data) {
     <div class="receipt-section">
       <h3>3. Pièces justificatives & Déclaration</h3>
       <table class="receipt-table">
-        <tr><th>Documents déposés</th><td>${docs.length > 0 ? docs.map((doc) => esc(`${doc.doc_type.toUpperCase()} : ${doc.file_name}`)).join('<br>') : 'Aucun fichier téléversé'}</td></tr>
+        <tr><th>Documents déposés</th><td>${docs.length > 0 ? docs.map((doc) => esc(`${formatDocTypeLabel(doc)} : ${doc.file_name}`)).join('<br>') : 'Aucun fichier téléversé'}</td></tr>
         <tr><th>Envoi RIB par mail</th><td>${d.declaration?.rib_par_mail ? 'Oui (envoi par mail déclaré)' : 'Non'}</td></tr>
         <tr><th>Fait le / À</th><td>${esc(d.declaration?.fait_le || '—')} à ${esc(d.declaration?.fait_a || '—')}</td></tr>
       </table>

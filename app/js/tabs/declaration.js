@@ -2,7 +2,7 @@ import { fmtNum } from '../calcul-compta.js';
 import { DECLARATION_ITEMS, SUPPORT_EMAIL } from '../config.js';
 import { isReadOnly, notify, scheduleAutoSave, state, submitFinalDossier } from '../state.js';
 import { uploadDocument } from '../supabase-client.js';
-import { esc, renderPrintReceipt, showToast } from '../ui-helpers.js';
+import { esc, formatDocTypeLabel, renderPrintReceipt, showToast } from '../ui-helpers.js';
 import { validateDossier } from '../validation.js';
 
 export function renderDeclarationTab(container) {
@@ -21,7 +21,7 @@ export function renderDeclarationTab(container) {
     : `<ul style="margin:6px 0;padding-left:20px;">
         ${docs.map((d) => `
           <li>
-            <span class="badge badge-ok">${esc(d.doc_type.toUpperCase())}</span>
+            <span class="badge badge-ok">${esc(formatDocTypeLabel(d))}</span>
             <strong>${esc(d.file_name)}</strong>
             <span class="muted">(${Math.round((d.size_bytes || 0) / 1024)} Ko — déposé le ${new Date(d.uploaded_at).toLocaleDateString('fr-FR')})</span>
           </li>
@@ -89,7 +89,7 @@ export function renderDeclarationTab(container) {
       ${docsHtml}
 
       ${!ro ? `
-        <div class="grid-2 mt-1">
+        <div class="grid-3 mt-1">
           <div class="form-group">
             <label>Déposer votre RIB *</label>
             <div class="flex-gap">
@@ -98,7 +98,15 @@ export function renderDeclarationTab(container) {
             </div>
           </div>
           <div class="form-group">
-            <label>Autre justificatif (comptes annuels, justificatif handicap/navette…)</label>
+            <label>Plaquette comptable (Bilan &amp; CR, si disponible — optionnel)</label>
+            <div class="flex-gap">
+              <input type="file" id="inp-file-plaquette" accept=".pdf,.jpg,.jpeg,.png" class="form-control form-control-neutral">
+              <button type="button" class="btn btn-primary btn-sm" id="btn-up-plaquette">Envoyer Plaquette</button>
+            </div>
+            <span class="muted" style="font-size:11.5px;">PDF/image ≤ 3 Mo (sinon envoyez-la par mail à ${SUPPORT_EMAIL}).</span>
+          </div>
+          <div class="form-group">
+            <label>Autre justificatif (optionnel : handicap, navette, bail…)</label>
             <div class="flex-gap">
               <input type="file" id="inp-file-autre" accept=".pdf,.jpg,.jpeg,.png" class="form-control form-control-neutral">
               <button type="button" class="btn btn-outline btn-sm" id="btn-up-autre">Ajouter PJ</button>
@@ -190,7 +198,7 @@ export function renderDeclarationTab(container) {
       renderDeclarationTab(container);
     });
 
-    const handleUpload = async (inputId, docType) => {
+    const handleUpload = async (inputId, docType, uploadOptions = {}) => {
       const inp = document.getElementById(inputId);
       const file = inp?.files?.[0];
       if (!file) {
@@ -199,7 +207,7 @@ export function renderDeclarationTab(container) {
       }
       try {
         showToast('Envoi du fichier en cours...');
-        const doc = await uploadDocument(state.token, dos.id, docType, file);
+        const doc = await uploadDocument(state.token, dos.id, docType, file, uploadOptions);
         state.data.documents = [doc, ...(state.data.documents || [])];
         showToast('Fichier enregistré avec succès.', 'ok');
         renderDeclarationTab(container);
@@ -209,6 +217,10 @@ export function renderDeclarationTab(container) {
     };
 
     document.getElementById('btn-up-rib').onclick = () => handleUpload('inp-file-rib', 'rib');
+    document.getElementById('btn-up-plaquette').onclick = () => handleUpload('inp-file-plaquette', 'autre', {
+      fileNamePrefix: 'PLAQUETTE_',
+      storagePrefix: 'plaquette',
+    });
     document.getElementById('btn-up-autre').onclick = () => handleUpload('inp-file-autre', 'autre');
 
     const btnSubmit = document.getElementById('btn-submit-final');

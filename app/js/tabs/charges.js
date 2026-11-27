@@ -75,8 +75,24 @@ function refreshChargesCalculatedCells(container, isService, serviceKey) {
     if (e25) e25.textContent = fmtPctEvolution(getVal(2025), getVal(2024));
   }
 
-  // Bandeau cohérence services vs global
+  // Bandeau cohérence services vs global & statut sous-onglets analytiques
+  const dos = state.data.dossier || {};
   const services = state.data.services || [];
+  const updateSubtabStatus = (key, ok) => {
+    const pill = container.querySelector(`[data-subtab-status="${key}"]`);
+    if (!pill) return;
+    pill.textContent = ok ? '✓' : 'À compléter';
+    pill.className = `subtab-status ${ok ? 'subtab-status-ok' : 'subtab-status-todo'}`;
+  };
+  const glob27 = computeChargesSummary(getOrCreateRow('charges', 2027, null), false).sousTotal1;
+  const glob26 = computeChargesSummary(getOrCreateRow('charges', 2026, null), false).sousTotal1;
+  updateSubtabStatus('global', glob27 !== null && glob27 > 0 && (dos.no_cr_n1 || (glob26 !== null && glob26 > 0)));
+  for (const s of services) {
+    const s27 = computeChargesSummary(getOrCreateRow('charges', 2027, s.client_key), true).sousTotal1;
+    const s26 = computeChargesSummary(getOrCreateRow('charges', 2026, s.client_key), true).sousTotal1;
+    updateSubtabStatus(s.client_key, s27 !== null && s27 > 0 && (dos.no_cr_n1 || s26 !== null));
+  }
+
   for (const y of [2027, 2026]) {
     const gRow = getOrCreateRow('charges', y, null);
     const gTot = computeChargesSummary(gRow, false).sousTotal1;
@@ -142,11 +158,11 @@ export function renderChargesTab(container) {
   container.innerHTML = `
     <div class="subtabs-bar">
       <button type="button" class="subtab-btn is-global ${!isService ? 'active' : ''}" data-subtab="global">
-        Global Association (Tous services)
+        Global Association (Tous services) <span class="subtab-status" data-subtab-status="global"></span>
       </button>
       ${services.map((s) => `
         <button type="button" class="subtab-btn ${state.activeChargesSubtab === s.client_key ? 'active' : ''}" data-subtab="${esc(s.client_key)}">
-          ${esc(s.libelle)}
+          ${esc(s.libelle)} <span class="subtab-status" data-subtab-status="${esc(s.client_key)}"></span>
         </button>
       `).join('')}
     </div>
@@ -157,6 +173,11 @@ export function renderChargesTab(container) {
         <div class="muted" style="margin-top:3px;">
           <span data-coherence-chg="2027"></span> &nbsp;|&nbsp; <span data-coherence-chg="2026"></span>
         </div>
+        ${services.length > 0 ? `
+          <div style="margin-top:4px;font-size:12.5px;color:#1F3A68;">
+            <strong>Ventilation analytique obligatoire :</strong> chaque sous-onglet service doit être renseigné avant transmission (saisie directe ou via l’assistant de ventilation en % ci-dessous).
+          </div>
+        ` : ''}
       </div>
       <div class="flex-gap">
         ${!ro ? `
@@ -382,6 +403,7 @@ export function renderChargesTab(container) {
 
     document.getElementById('chk-no-cr-n1').addEventListener('change', (e) => {
       dos.no_cr_n1 = e.target.checked;
+      refreshChargesCalculatedCells(container, isService, serviceKey);
       scheduleAutoSave();
     });
 
